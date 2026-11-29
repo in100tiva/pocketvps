@@ -1,0 +1,8 @@
+# Skills installed into the harness by install-skills.ps1: <github owner/repo> <path of a skill dir inside it>
+# A path ending in /* installs every skill dir under it. "." means the repository root is the skill.
+DietrichGebert/ponytail          skills/*
+ayghri/i-have-adhd               skills/i-have-adhd
+pbakaus/impeccable               .dsh/skills/impeccable
+GoogleChrome/modern-web-guidance skills/*
+alibaba/open-code-review         skills/*
+img2threejs/img2threejs          .

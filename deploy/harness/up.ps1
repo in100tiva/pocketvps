@@ -8,7 +8,8 @@ param(
     [Parameter(Mandatory)] [string] $PublicHost,
     [Parameter(Mandatory)] [string] $Phone,
     [string] $Docker = "docker",
-    [switch] $SkipTunnel
+    [switch] $SkipTunnel,
+    [switch] $SkipSkills
 )
 $ErrorActionPreference = "Stop"
 if ([string]::IsNullOrWhiteSpace($env:OPENROUTER_API_KEY)) { throw "OPENROUTER_API_KEY is empty" }
@@ -32,6 +33,9 @@ try {
 
 # Harness: listens on 127.0.0.1:3080 only; PUBLIC_HOST admits the tunnel's hostname (--public-url / --trusted-host).
 Invoke-Docker run -d --name harness --restart always -v dsh-home:/root -e OPENROUTER_API_KEY -e PUBLIC_HOST=$PublicHost node:24-slim sh /root/start-harness.sh | Out-Null
+
+# Default skills (skills.txt) and the always-on reply rules (AGENTS.md).
+if (-not $SkipSkills) { & "$here\install-skills.ps1" -Docker $Docker }
 
 # Tunnel: outbound connection to Cloudflare (works behind CGNAT, no router port needed).
 if (-not $SkipTunnel) { & "$here\tunnel-up.ps1" -Docker $Docker | Out-Null }

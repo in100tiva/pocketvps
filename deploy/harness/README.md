@@ -68,6 +68,17 @@ Two notes:
 - **Separate hostname:** the harness sidebar refuses its own host ("cannot open the DSH app itself"), hence the extra `live.` subdomain.
 - **One frame per action:** it is not continuous video, because Obscura renders on demand.
 
+## Default skills and reply style
+
+`up.ps1` also runs `install-skills.ps1`, which clones the repositories listed in `skills.txt` (latest commit, needs `git` on the PC) into `/root/.dsh/skills`. The agent loads each skill when a task needs it, with no restart:
+
+- [ponytail](https://github.com/DietrichGebert/ponytail) and its review, audit and debt skills
+- [i-have-adhd](https://github.com/ayghri/i-have-adhd)
+- [impeccable](https://github.com/pbakaus/impeccable), [modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance)
+- [open-code-review](https://github.com/alibaba/open-code-review), [img2threejs](https://github.com/img2threejs/img2threejs)
+
+It also writes `/root/.dsh/AGENTS.md`, which every new chat reads: `AGENTS.header.md` followed by the full ponytail and i-have-adhd rules, so those two shape every reply without being called. Edit `skills.txt` or `AGENTS.header.md` (Portuguese by default) to change them. To update the skills alone, run `.\deploy\harness\install-skills.ps1` with `DOCKER_HOST` pointing at the phone. To skip them, pass `-SkipSkills` to `up.ps1`.
+
 ## Files
 
 | File | Role |
@@ -76,5 +87,6 @@ Two notes:
 | `start-harness.sh` | entrypoint: `dsh web --host 127.0.0.1 --port 3080` (+ `--public-url` / `--trusted-host`) |
 | `pv-runner.sh` | sandbox runner: drops the bwrap profile and runs the command in the container |
 | `up.ps1` | copies the files above into the volume and (re)creates `harness` and `tunnel` |
+| `install-skills.ps1`, `skills.txt`, `AGENTS.header.md` | default skills and the always-on reply rules |
 | `tunnel-up.ps1` | starts `cloudflared` from `TUNNEL_TOKEN` (bare token or the dashboard command) |
 | `obscura-live/` | MCP proxy + live view of the agent's browser |
