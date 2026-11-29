@@ -6,6 +6,8 @@
 
 [Download the APK](https://github.com/in100tiva/pocketvps/releases/latest) · [Português](README.pt-BR.md) · [Third-party licenses](THIRD_PARTY_NOTICES.md)
 
+<img src="docs/preview.png" alt="PocketVPS app: the server home screen, a service's controls and the new service form" width="100%">
+
 </div>
 
 PocketVPS runs real Docker images (Alpine, Debian, Python, Node…) on an ordinary Android phone and exposes a Docker-compatible API. You can manage it from the app's own screen, or from your computer with the official `docker` and `docker compose` CLIs.
@@ -35,6 +37,10 @@ Verified with the official Docker CLI 29 and Docker Compose v5 on a Samsung Gala
 Supported: Android 8.0+ on arm64, armv7 or x86_64.
 
 ## Use it from the phone
+
+| Your server | A service | New service |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/home.png" alt="Home screen with two services running" width="240"> | <img src="docs/screenshots/service.png" alt="Service panel: stop, activity, terminal, delete" width="240"> | <img src="docs/screenshots/new-service.png" alt="Form to create a service from an image" width="240"> |
 
 - **Services:** create a service from a ready-made image (for example `python:3.13-slim`), with an optional command. You can turn it on or off, see its activity (logs), open a terminal inside it, or delete it.
 - **Downloaded:** images already on the phone.
