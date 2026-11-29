@@ -17,6 +17,7 @@ import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings
 import android.text.InputType
+import android.text.TextUtils
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
@@ -179,7 +180,7 @@ class MainActivity : Activity() {
         val health = Engine.health(id)?.status.takeIf { up }
         return card {
             addView(row(
-                text(c.getString("Name"), 21f, INK, serif = true).apply { layoutParams = weight(); maxLines = 1 },
+                text(c.getString("Name"), 21f, INK, serif = true).apply { layoutParams = weight(); maxLines = 2; ellipsize = TextUtils.TruncateAt.END },
                 badge(when { !up -> "Parado"; health == "unhealthy" -> "Com problema"; health == "starting" -> "Ligando"; else -> "No ar" },
                     when { !up -> BadgeStyle.OFF; health == "unhealthy" -> BadgeStyle.BAD; else -> BadgeStyle.ON }),
             ))
@@ -193,7 +194,7 @@ class MainActivity : Activity() {
         val tags = i.getJSONArray("RepoTags").strings()
         return card {
             addView(row(
-                text(tags.firstOrNull()?.let(::friendlyImage) ?: "Sem nome", 21f, INK, serif = true).apply { layoutParams = weight(); maxLines = 1 },
+                text(tags.firstOrNull()?.let(::friendlyImage) ?: "Sem nome", 21f, INK, serif = true).apply { layoutParams = weight(); maxLines = 2; ellipsize = TextUtils.TruncateAt.END },
                 badge("%.0f MB".format(i.optLong("Size") / 1e6), BadgeStyle.OFF),
             ))
             addView(text("Baixado ${ptAgo(isoFromEpoch(i.optLong("Pulled") / 1000))}", 12.5f, GRAY).apply { setPadding(0, dp(12), 0, 0) })
