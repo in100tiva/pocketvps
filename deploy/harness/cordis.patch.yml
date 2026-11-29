@@ -1,0 +1,45 @@
+# DeepSeek Harness no PocketVPS — camada de patch do perfil `web` ($DSH_HOME/profiles/web/cordis.patch.yml).
+# Ids das linhas vêm dos bundles dsh-base (agent-default-model, llm-pi-ai) e dsh-web-app (mcp-manager).
+
+# OpenRouter como provedor; a chave vem da variável OPENROUTER_API_KEY (nunca deste arquivo).
+- id: llm-pi-ai
+  config:
+    providers:
+      openrouter:
+        displayName: OpenRouter
+        apiKeyEnv: OPENROUTER_API_KEY
+        api: openai-completions
+        baseURL: https://openrouter.ai/api/v1
+        models:
+          - id: deepseek/deepseek-v4.1-flash-1017
+            name: DeepSeek V4.1 Flash (1017)
+            contextWindow: 1048576
+
+# Modelo padrão de todo agente novo.
+- id: agent-default-model
+  config:
+    provider: openrouter
+    model: deepseek/deepseek-v4.1-flash-1017
+
+# Shell do agente: Landlock/bwrap não existem sob proot no Android. O limite é o próprio container
+# (rootfs isolado); o runner descarta o perfil bwrap e executa o comando (ver pv-runner.sh).
+- id: sandbox
+  config:
+    runnerCommand: [/bin/sh, /root/pv-runner.sh]
+    runnerFailureSignatures: ['pv-runner:']
+
+# Obscura (navegador headless em Rust) como ferramenta MCP do agente: tools mcp__obscura__*.
+# Passa pelo proxy obscura-live, transparente para o agente, que publica uma captura após cada ação em
+# http://127.0.0.1:3090/live (exposto como https://<PUBLIC_HOST>/live pelo túnel, atrás do mesmo Access).
+- id: mcp-manager
+  config:
+    servers:
+      obscura:
+        transport: stdio
+        command: /usr/local/bin/node
+        args: [/root/obscura-live/proxy.mjs]
+        enabled: true
+
+# Painel "Browser" na barra lateral direita (desligado por padrão no perfil web): abre /live ao lado do chat.
+- id: ui-sidebar-browser
+  disabled: false

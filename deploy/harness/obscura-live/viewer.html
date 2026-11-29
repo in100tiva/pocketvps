@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Navegador do agente — ao vivo</title>
+<noscript><meta http-equiv="refresh" content="3"></noscript>
+<style>
+  :root { --ink:#0f0f0f; --card:#181818; --line:#2a2a2a; --paper:#f2f2f2; --gray:#a3a3a3; --live:#e27056; }
+  * { box-sizing: border-box; margin: 0; }
+  [hidden] { display: none !important; }
+  body { background: var(--ink); color: var(--paper); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 14px; }
+  header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  h1 { font-size: 15px; font-weight: 600; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gray); flex: none; }
+  .dot.on { background: var(--live); box-shadow: 0 0 0 4px rgba(226,112,86,.18); }
+  .status { color: var(--gray); font-size: 12.5px; margin-left: auto; }
+  .url { display: flex; gap: 8px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; margin-bottom: 10px; min-height: 36px; }
+  .url span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--gray); }
+  .url b { color: var(--paper); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
+  .screen { background: #fff; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); min-height: 160px; display: grid; place-items: center; }
+  .screen img { display: block; width: 100%; height: auto; transition: opacity .15s ease-out; }
+  .screen img.swap { opacity: .55; }
+  .empty { color: #6b6b6b; padding: 48px 16px; text-align: center; }
+  h2 { font-size: 12.5px; color: var(--gray); font-weight: 500; margin: 14px 0 6px; }
+  ol { list-style: none; padding: 0; display: grid; gap: 4px; }
+  li { display: flex; gap: 10px; align-items: baseline; padding: 7px 10px; background: var(--card); border-radius: 10px; font-size: 12.5px; }
+  li time { color: var(--gray); font-variant-numeric: tabular-nums; flex: none; }
+  li code { color: var(--paper); font-weight: 600; flex: none; }
+  li span { color: var(--gray); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  li.err code { color: #ff8a80; }
+  @media (prefers-reduced-motion: reduce) { .screen img { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="dot" id="dot"></div>
+  <h1>Navegador do agente</h1>
+  <div class="status" id="status">conectando…</div>
+</header>
+<div class="url"><b id="title">—</b><span id="url"></span></div>
+<div class="screen" id="screen">
+  <noscript><img src="frame" alt="Última tela do navegador do agente"></noscript>
+  <div class="empty" id="empty">O agente ainda não abriu nenhuma página.<br>Peça algo como “abra example.com no navegador”.</div>
+  <img id="shot" alt="Última tela do navegador do agente" hidden>
+</div>
+<h2>Últimas ações</h2>
+<ol id="log"></ol>
+<script>
+  const $ = (id) => document.getElementById(id);
+  let shown = 0;
+  const hhmm = (t) => new Date(t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  function render(s) {
+    const f = s.frame;
+    if (f && f.seq !== shown) {
+      shown = f.seq;
+      const img = $("shot");
+      img.classList.add("swap");
+      img.onload = () => img.classList.remove("swap");
+      img.src = "frame?seq=" + f.seq;
+      img.hidden = false; $("empty").hidden = true;
+    }
+    if (!f) { $("shot").hidden = true; $("empty").hidden = false; }
+    $("title").textContent = f?.title || "—";
+    $("url").textContent = f?.url || "";
+    $("log").replaceChildren(...s.log.slice(0, 20).map((e) => {
+      const li = document.createElement("li");
+      if (e.failed) li.className = "err";
+      li.innerHTML = "<time></time><code></code><span></span>";
+      li.children[0].textContent = hhmm(e.ts);
+      li.children[1].textContent = e.tool;
+      li.children[2].textContent = e.detail || "";
+      return li;
+    }));
+    $("status").textContent = f ? "atualizado " + hhmm(f.ts) : "aguardando";
+  }
+  function connect() {
+    const es = new EventSource("events");
+    es.onopen = () => $("dot").classList.add("on");
+    es.onmessage = (ev) => render(JSON.parse(ev.data));
+    es.onerror = () => { $("dot").classList.remove("on"); $("status").textContent = "reconectando…"; };
+  }
+  connect();
+</script>
+</body>
+</html>

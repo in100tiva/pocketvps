@@ -1,0 +1,23 @@
+# Gradle / Android
+.gradle/
+.kotlin/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+
+# Build outputs are published as GitHub Release assets, never committed
+dist/
+*.apk
+*.aab
+
+# Signing material must never be committed
+*.jks
+*.keystore
+keystore.properties
+
+# Go build outputs
+tools/pvtunnel/pvtunnel
+tools/pvtunnel/pvtunnel.exe
+tools/hijacktest/hijacktest
