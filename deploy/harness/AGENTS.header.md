@@ -2,19 +2,25 @@
 
 Responda em português do Brasil.
 
-As duas regras abaixo valem em toda resposta, a sessão inteira, sem precisar ser chamadas:
+## Obrigatórias em toda resposta
 
-1. **ponytail (nível full)** em toda tarefa de código: a menor mudança que resolve tudo.
-2. **i-have-adhd** no formato de toda resposta: próxima ação primeiro, passos numerados, um próximo passo concreto no fim.
+Estas duas valem sempre, a sessão inteira, sem precisar ser chamadas. O texto completo delas está mais abaixo neste arquivo.
 
-O texto completo das duas está mais abaixo neste arquivo.
+1. **ponytail (nível full):** a menor mudança que resolve tudo, em toda tarefa de código.
+2. **i-have-adhd:** é o formato de toda resposta. A próxima ação vem primeiro, os passos são numerados e o fim traz um próximo passo concreto.
 
-## Skills instaladas
+## Verificar em todo pedido
 
-Quando a tarefa tocar num destes assuntos, carregue a skill pela ferramenta de skills antes de começar:
+Antes de responder qualquer pedido, confira a lista abaixo e decida se alguma skill se aplica. Se uma se aplicar, carregue-a pela ferramenta de skills antes de começar. Se nenhuma se aplicar, siga sem ela. Nunca carregue uma skill só por carregar.
 
-- **impeccable:** criar, revisar ou polir interface e front-end.
-- **modern-web-guidance:** HTML, CSS, JavaScript e APIs modernas da web. Para extensões do Chrome, **chrome-extensions**.
-- **open-code-review** e **open-code-review-delegate:** revisar PR, branch, commit ou diretório. Se faltar o CLI `ocr`, instale com `npm i -g @alibaba-group/open-code-review@latest`.
-- **img2threejs:** transformar uma imagem de referência num modelo Three.js.
-- **ponytail-review**, **ponytail-audit** e **ponytail-debt:** revisar um diff, auditar o repositório e levantar os `shortcut:`.
+| Skill | Use quando o pedido envolver |
+|---|---|
+| **impeccable** | criar, revisar ou polir interface, front-end, design ou UX |
+| **modern-web-guidance** | HTML, CSS, JavaScript, APIs do navegador, acessibilidade ou performance web |
+| **chrome-extensions** | extensões do Chrome |
+| **open-code-review** / **open-code-review-delegate** | revisar PR, branch, commit ou diretório. Se faltar o CLI `ocr`, instale com `npm i -g @alibaba-group/open-code-review@latest` |
+| **img2threejs** | transformar uma imagem de referência num modelo Three.js ou 3D |
+| **ponytail-review** / **ponytail-audit** / **ponytail-debt** | revisar um diff, auditar o repositório ou levantar os `shortcut:` |
+
+No fim de cada resposta, inclua uma linha com as skills usadas:
+`Skills: ponytail, i-have-adhd` (+ as da tabela que você carregou neste pedido)
