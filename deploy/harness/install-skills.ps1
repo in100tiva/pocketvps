@@ -43,5 +43,9 @@ try {
     Invoke-Docker exec $Container sh -c ("mkdir -p /root/.dsh/skills && cd /root/.dsh/skills && rm -rf " + ($names -join ' '))
     Invoke-Docker cp "$stage\." "${Container}:/root/.dsh/skills"
     Invoke-Docker cp (Join-Path $work "AGENTS.md") "${Container}:/root/.dsh/AGENTS.md"
+    if ($names -contains "impeccable") {
+        Invoke-Docker cp (Join-Path $here "impeccable-engine.mjs") "${Container}:/tmp/impeccable-engine.mjs"
+        Invoke-Docker exec $Container node /tmp/impeccable-engine.mjs /root/.dsh/skills/impeccable/scripts
+    }
     Write-Host ("Installed {0} skills: {1}" -f $names.Count, ($names -join ', '))
 } finally { Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue }
