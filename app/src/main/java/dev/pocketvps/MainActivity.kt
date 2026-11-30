@@ -63,6 +63,9 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         Engine.init(this)
         VpsService.start(this)
+        // Status and memory-guard notices need this on Android 13+; the system asks only while it is undecided.
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1)
         window.statusBarColor = BG
         window.navigationBarColor = BG
         @Suppress("DEPRECATION")

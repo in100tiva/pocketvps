@@ -61,8 +61,13 @@ object MemoryGuard {
             if (low < 2) continue
             val procs = snapshot()
             val victim = pickVictim(procs, Os.getpid()) ?: continue
+            // comm can be a thread name ("MainThread" for node), so show argv[0] of the tree's root (read before the kill).
+            val name = runCatching { File("/proc/${victim.first()}/cmdline").readText().substringBefore('\u0000').substringAfterLast('/') }
+                .getOrNull()?.ifEmpty { null } ?: procs[victim.first()]?.name ?: "?"
             victim.forEach { runCatching { Os.kill(it, OsConstants.SIGKILL) } }
-            onKill(procs[victim.first()]?.name ?: "?", victim.sumOf { procs[it]?.rssKb ?: 0 } / 1024)
+            val mb = victim.sumOf { procs[it]?.rssKb ?: 0 } / 1024
+            android.util.Log.w("PocketVPS", "memory guard: killed $name tree ${victim} ($mb MB), MemAvailable ${m["MemAvailable"]} kB")
+            onKill(name, mb)
             low = 0
             Thread.sleep(8000) // let the kernel reclaim before judging again
         }
