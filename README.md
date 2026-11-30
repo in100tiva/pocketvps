@@ -129,8 +129,9 @@ docker CLI / app UI ──HTTP + token──▶ DockerApi (Kotlin, :2375)       
   - **Containers:** create/start/stop/kill/restart/rm, wait, attach, exec, resize, logs, rename, archive (`docker cp`);
   - **Images:** list, pull, remove;
   - **Volumes and networks:** volumes, networks (DNS via `/etc/hosts`), events, filters, labels;
-  - **Healthchecks.**
+  - **Healthchecks.** With the label `pocketvps.autoheal=true`, a container that turns unhealthy is restarted by its restart policy (Docker never does this on its own).
 - **Always on:** foreground service with a wake lock, restart policies with backoff, and autostart on boot.
+- **Memory guard:** when RAM runs low, the heaviest helper process (a headless browser, a build) is ended before Android kills the whole app. A container's main process is never touched.
 
 ## Build from source
 

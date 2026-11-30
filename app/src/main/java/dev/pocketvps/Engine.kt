@@ -450,6 +450,13 @@ object Engine {
                     if (h.failingStreak >= retries) h.status = "unhealthy"
                 }
                 if (h.status != before) { runCatching { Events.container("health_status: ${h.status}", container(id)) }; listener?.invoke() }
+                // Opt-in autoheal (Docker itself never restarts unhealthy containers): end the run so the
+                // restart policy brings it back. For processes that hang instead of exiting, e.g. cloudflared.
+                if (h.status == "unhealthy" && c.optJSONObject("Labels")?.optString("pocketvps.autoheal") == "true") {
+                    runCatching { Events.container("kill", container(id)) }
+                    terminate(run.proc, 10)
+                    break
+                }
             }
         }, "pv-health-$id").apply { isDaemon = true }.start()
     }

@@ -129,8 +129,9 @@ docker CLI / tela do app ──HTTP + token──▶ DockerApi (Kotlin, :2375)  
   - **Containers:** create/start/stop/kill/restart/rm, wait, attach, exec, resize, logs, rename, archive (`docker cp`);
   - **Imagens:** listar, baixar, apagar;
   - **Volumes e redes:** volumes, redes (DNS via `/etc/hosts`), eventos, filtros, labels;
-  - **Healthchecks.**
+  - **Healthchecks.** Com a label `pocketvps.autoheal=true`, um container que fica unhealthy é reiniciado pela política de reinício (o Docker nunca faz isso sozinho).
 - **Sempre ligado:** serviço em primeiro plano com wake lock, política de reinício com backoff e início automático no boot.
+- **Vigia de memória:** quando a RAM fica baixa, o processo auxiliar mais pesado (um navegador headless, um build) é encerrado antes que o Android feche o app inteiro. O processo principal de um container nunca é encerrado.
 
 ## Compilar a partir do código
 
