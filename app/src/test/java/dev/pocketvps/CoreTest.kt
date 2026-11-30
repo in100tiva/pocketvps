@@ -165,6 +165,25 @@ class CoreTest {
         return h
     }
 
+    @Test fun memoryGuardKillsHeaviestHelperNotMains() {
+        fun p(ppid: Int, name: String, mb: Long) = MemoryGuard.P(ppid, name, mb * 1024)
+        // Tree seen on a phone: app 10 -> proot 11 -> cloudflared 12 (main); app -> proot 13 -> dsh 14 (main)
+        // -> obscura proxy 15, and the agent's tool: timeout 16 -> node 17 -> chrome 18 (+19).
+        val procs = mapOf(
+            10 to p(1142, "dev.pocketvps", 100), 11 to p(10, "libproot.so", 3), 12 to p(11, "cloudflared", 20),
+            13 to p(10, "libproot.so", 4), 14 to p(13, "node", 700), 15 to p(14, "node", 30),
+            16 to p(14, "timeout", 1), 17 to p(16, "node", 100), 18 to p(17, "chrome", 120), 19 to p(18, "chrome", 60),
+            20 to p(1, "node", 25),
+        )
+        assertEquals(listOf(16, 17, 18, 19), MemoryGuard.pickVictim(procs, 10))
+        // Only small helpers left: kill nothing rather than a main process.
+        assertNull(MemoryGuard.pickVictim(procs.filterKeys { it !in 16..19 }, 10))
+        // A TTY exec runs under pvpty; its main (bash 22) stays protected, its child (vim 23) is a candidate.
+        val tty = mapOf(10 to p(1142, "dev.pocketvps", 100), 21 to p(10, "libpvpty.so", 1), 22 to p(21, "libproot.so", 3),
+            23 to p(22, "bash", 5), 24 to p(23, "node", 80))
+        assertEquals(listOf(24), MemoryGuard.pickVictim(tty, 10))
+    }
+
     private fun pad(out: ByteArrayOutputStream, size: Int) = out.write(ByteArray((512 - size % 512) % 512))
     private fun read(root: Path, p: String) = String(Files.readAllBytes(root.resolve(p)))
 }

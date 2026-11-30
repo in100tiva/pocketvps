@@ -31,6 +31,11 @@ class VpsService : Service() {
         restartApi()
         usb = runCatching { UsbTunnel(prefs(this).getInt("port", 2375)).also { it.start() } }.getOrNull()
         Thread { Engine.autostart() }.start()
+        Thread({ MemoryGuard.run { name, mb ->
+            nm.notify(2, Notification.Builder(this, CHANNEL).setContentTitle("Memória baixa")
+                .setContentText("Encerrei $name ($mb MB) para o Android não fechar o PocketVPS")
+                .setSmallIcon(R.drawable.ic_stat).build())
+        } }, "pv-memguard").apply { isDaemon = true }.start()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
